@@ -45,6 +45,7 @@ class NewOrder:
             "date": today_str,
             "number": number,
             "date_prod": formatted_date,
+            "signatories": self.get_signatories(),
         }
 
         path_server = self.get_path_server(date=now, path_dir_server=path_dir_server)
@@ -63,3 +64,29 @@ class NewOrder:
         doc.save(new_file)
 
         self.text_info += f"✅ Шаблон створено: {file_name}"
+
+    def get_signatories(self):
+        signatories = self.pd_data_repository.get_signatories()
+        if signatories is None:
+            self.text_info += "❌ Не знайдено підписантів у файлі Excel.\n"
+            return None
+
+        TVO = "тимчасово виконуючий обов'язки"
+
+        updated_signatories = []
+        for signatory in signatories:
+            organization_name_open = signatory["ORGANIZATION_NAME_OPEN"]
+            if TVO in organization_name_open:
+                organization_name_open = signatory["ORGANIZATION_NAME_OPEN"].replace(f"{TVO} ", f"{TVO}\n").strip()
+
+            name = signatory["ORGANIZATION_NAME_OPEN"]
+
+            updated_signatories.append(
+                {
+                    **signatory,
+                    "ORGANIZATION_NAME_OPEN": organization_name_open.capitalize(),
+                }
+            )
+
+        return updated_signatories
+

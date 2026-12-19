@@ -217,6 +217,34 @@ class PandasDataRepository:
         else:
             return None
 
+    def get_signatories(self):
+        declension_sheet = self.sheets[Sheet.DECLENSION.value]
+
+        col = "Пятка Наказу на сьогодні"
+
+        empty_rows = declension_sheet[col].isna() | declension_sheet[col].astype(str).str.strip().eq("")
+
+        if empty_rows.any():
+            declension_sheet = declension_sheet.iloc[:empty_rows.idxmax()]
+
+        declension_sheet = declension_sheet.iloc[1:]
+
+        signatories = []
+
+        for _, row in declension_sheet.iterrows():
+            signatories.append(
+                {
+                    "PIB": row["Unnamed: 89"],
+                    "RANK": row["Unnamed: 88"],
+                    "ORGANIZATION_NAME_OPEN": row["Unnamed: 87"],
+                    "ORGANIZATION_NAME": row["Unnamed: 86"],
+                    "TVO": row["Unnamed: 85"],
+                    "POSITION_INDEX": row["Пятка Наказу на сьогодні"]
+
+                }
+            )
+        return signatories
+
 def get_pandas_data_repository(file_path: str) -> PandasDataRepository:
     pandas_data_repository = PandasDataRepository()
     pandas_data_repository.read_all_sheets(
