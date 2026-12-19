@@ -1,5 +1,5 @@
 import os
-from docx import Document
+from docxtpl import DocxTemplate
 from babel.dates import format_date
 from datetime import datetime, timedelta
 from src.services.data_repository import PandasDataRepository
@@ -33,19 +33,6 @@ class NewOrder:
 
         return path_mount
 
-    def _replace_text_in_doc(self, doc, replacements):
-        for paragraph in doc.paragraphs:
-            for old, new in replacements.items():
-                if old in paragraph.text:
-                    paragraph.text = paragraph.text.replace(old, str(new))
-
-        for table in doc.tables:
-            for row in table.rows:
-                for cell in row.cells:
-                    for old, new in replacements.items():
-                        if old in cell.text:
-                            cell.text = cell.text.replace(old, str(new))
-
     def create_template(self, path_dir_server: str, path_order_template: str):
         now = datetime.now()
         tomorrow = now + timedelta(days=1)
@@ -54,10 +41,10 @@ class NewOrder:
         number = self.pd_data_repository.get_order_number_by_date(date=now.date())
         today_str = now.date().strftime("%d.%m.%Y")
 
-        replacements = {
-            "{{ date }}": today_str,
-            "{{ number }}": number,
-            "{{ date_prod }}": formatted_date,
+        context = {
+            "date": today_str,
+            "number": number,
+            "date_prod": formatted_date,
         }
 
         path_server = self.get_path_server(date=now, path_dir_server=path_dir_server)
@@ -69,9 +56,9 @@ class NewOrder:
             self.text_info += f"📄 Файл вже існує: {new_file}\n"
             return None
 
-        doc = Document(path_order_template)
+        doc = DocxTemplate(path_order_template)
 
-        self._replace_text_in_doc(doc, replacements)
+        doc.render(context)
 
         doc.save(new_file)
 

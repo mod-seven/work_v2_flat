@@ -7,6 +7,7 @@ from flet_route import Params,Basket
 from src.constants import PATH
 from src.services.data_repository import get_pandas_data_repository
 from src.services.validators import IsExistsPathValidator
+from src.constants import Sheet
 
 
 class IndexView:
@@ -27,6 +28,20 @@ class IndexView:
         sync_status = ft.Text(sync_start_pain["text"], color=sync_start_pain["color"])
 
         sync_indicator = ft.ProgressRing(width=30, height=30, visible=False)
+
+        tabals_panel = ft.Container(
+            content=ft.Column(
+                controls=[
+                    ft.Text("Таблиці які будуть зчитані:", size=16, weight=ft.FontWeight.BOLD),
+                    *[ft.Text(f"- {sheet.value}") for sheet in Sheet],
+                ],
+                alignment=ft.MainAxisAlignment.START,
+                spacing=10,
+            ),
+            padding=15,
+            bgcolor=ft.Colors.GREY_100,
+            border_radius=8
+        )
 
         def sync_now(e):
             sync_status.value = sync_in_proces
@@ -104,6 +119,7 @@ class IndexView:
                         nav_panel,
                         ft.Divider(),
                         sync_panel,
+                        tabals_panel,
                     ],
                     spacing=25,
                     alignment=ft.MainAxisAlignment.CENTER
